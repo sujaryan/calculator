@@ -1,72 +1,177 @@
-function run1(){
+const resultEl = document.getElementById('result');
+const exprEl   = document.getElementById('expression');
+const clearBtn  = document.getElementById('clearBtn');
 
-	document.case.display.value += "1"
-};
-function run2(){
+let current      = '0';
+let stored       = null;
+let operator     = null;
+let justEvaled   = false;
 
-	document.case.display.value += "2"
-};
-function run3(){
+const OP_SYMBOLS = { add: '+', subtract: '−', multiply: '×', divide: '÷' };
 
-	document.case.display.value += "3"
-};
-function run4(){
+function updateDisplay() {
+  resultEl.textContent = formatDisplay(current);
+  const len = current.replace(/[^0-9]/g, '').length;
+  resultEl.className = 'result' + (len > 12 ? ' xsmall' : len > 9 ? ' small' : '');
+  clearBtn.textContent = current === '0' ? 'AC' : 'C';
+}
 
-	document.case.display.value += "4"
-};
-function run5(){
+function formatDisplay(val) {
+  if (val === 'Error') return 'Error';
+  if (val.endsWith('.')) return val;
+  const negative = val.startsWith('-');
+  const abs = negative ? val.slice(1) : val;
+  const [intPart, decPart] = abs.split('.');
+  const formatted = parseInt(intPart, 10).toLocaleString('en-US');
+  const result = decPart !== undefined ? formatted + '.' + decPart : formatted;
+  return negative ? '−' + result : result;
+}
 
-	document.case.display.value += "5"
-};
+function appendDigit(d) {
+  if (current === 'Error') return;
+  if (justEvaled) {
+    current = d;
+    justEvaled = false;
+  } else {
+    current = current === '0' ? d : current + d;
+  }
+  if (current.replace(/[^0-9]/g, '').length > 12) {
+    current = current.slice(0, -1);
+  }
+  updateDisplay();
+}
 
-function run6(){
+function appendDecimal() {
+  if (current === 'Error') return;
+  if (justEvaled) { current = '0.'; justEvaled = false; }
+  else if (!current.includes('.')) { current += '.'; }
+  updateDisplay();
+}
 
-	document.case.display.value += "6"
-};
+function setOperator(op) {
+  if (current === 'Error') return;
+  const num = parseFloat(current);
+  if (operator !== null && !justEvaled) {
+    const result = compute(stored, num, operator);
+    current = numToStr(result);
+    stored = result;
+  } else {
+    stored = num;
+  }
+  operator = op;
+  justEvaled = true;
+  exprEl.textContent = formatDisplay(numToStr(stored)) + ' ' + OP_SYMBOLS[op];
+  highlightOp(op);
+  updateDisplay();
+}
 
-function run7(){
+function calculate() {
+  if (operator === null || stored === null) return;
+  const b = parseFloat(current);
+  const result = compute(stored, b, operator);
+  exprEl.textContent = '';
+  current = numToStr(result);
+  stored = null;
+  operator = null;
+  justEvaled = true;
+  highlightOp(null);
+  updateDisplay();
+}
 
-	document.case.display.value += "7"
-};
+function compute(a, b, op) {
+  switch (op) {
+    case 'add':      return a + b;
+    case 'subtract': return a - b;
+    case 'multiply': return a * b;
+    case 'divide':   return b !== 0 ? a / b : NaN;
+    default:         return b;
+  }
+}
 
-function run8(){
+function numToStr(n) {
+  if (!isFinite(n)) return 'Error';
+  return parseFloat(n.toPrecision(10)).toString();
+}
 
-	document.case.display.value += "8"
-};
+function clearCalc() {
+  if (current !== '0') {
+    current = '0';
+  } else {
+    stored = null;
+    operator = null;
+    justEvaled = false;
+    exprEl.textContent = '';
+    highlightOp(null);
+  }
+  updateDisplay();
+}
 
-function run9(){
+function toggleSign() {
+  if (current === '0' || current === 'Error') return;
+  current = current.startsWith('-') ? current.slice(1) : '-' + current;
+  updateDisplay();
+}
 
-	document.case.display.value += "9"
-};
+function percentage() {
+  if (current === 'Error') return;
+  current = numToStr(parseFloat(current) / 100);
+  updateDisplay();
+}
 
-function run0(){
+function backspace() {
+  if (justEvaled || current === 'Error') { current = '0'; }
+  else { current = current.length > 1 ? current.slice(0, -1) : '0'; }
+  updateDisplay();
+}
 
-	document.case.display.value += "0"
-};
-function runPlus(){
+function highlightOp(activeOp) {
+  document.querySelectorAll('.btn-op').forEach(b => {
+    b.classList.toggle('active', b.dataset.action === activeOp);
+  });
+}
 
-	document.case.display.value += "+"
-};
-function runMinus(){
+// Button handler
+document.querySelector('.buttons').addEventListener('click', e => {
+  const btn = e.target.closest('.btn');
+  if (!btn) return;
 
-	document.case.display.value += "-"
-};
-function runDivide(){
+  if (btn.dataset.digit !== undefined) {
+    appendDigit(btn.dataset.digit);
+    highlightOp(null);
+    return;
+  }
 
-	document.case.display.value += "/"
-};
-function runMultiply(){
+  switch (btn.dataset.action) {
+    case 'clear':    clearCalc(); break;
+    case 'sign':     toggleSign(); break;
+    case 'percent':  percentage(); break;
+    case 'decimal':  appendDecimal(); break;
+    case 'equals':   calculate(); break;
+    case 'add':
+    case 'subtract':
+    case 'multiply':
+    case 'divide':   setOperator(btn.dataset.action); break;
+  }
+});
 
-	document.case.display.value += "*"
-};
+// Keyboard support
+document.addEventListener('keydown', e => {
+  if (e.key >= '0' && e.key <= '9') { appendDigit(e.key); highlightOp(null); }
+  else if (e.key === '.')           appendDecimal();
+  else if (e.key === '+')           setOperator('add');
+  else if (e.key === '-')           setOperator('subtract');
+  else if (e.key === '*')           setOperator('multiply');
+  else if (e.key === '/') { e.preventDefault(); setOperator('divide'); }
+  else if (e.key === 'Enter' || e.key === '=') calculate();
+  else if (e.key === 'Escape')      clearCalc();
+  else if (e.key === 'Backspace')   backspace();
+  else if (e.key === '%')           percentage();
+});
 
-function runC(){
+updateDisplay();
 
-	document.case.display.value = ""
-};
-
-
-function runEquals() {
-	var equals = eval(document.case.display.value)
-	document.case.display.value = equals;
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('sw.js').catch(() => {});
+  });
 }

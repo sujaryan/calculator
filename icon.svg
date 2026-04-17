@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="115" fill="#1c1c1e"/>
+  <!-- Display -->
+  <rect x="40" y="40" width="432" height="96" rx="16" fill="#333336"/>
+  <!-- Row 1: func func func op -->
+  <circle cx="86"  cy="196" r="45" fill="#a5a5a5"/>
+  <circle cx="198" cy="196" r="45" fill="#a5a5a5"/>
+  <circle cx="310" cy="196" r="45" fill="#a5a5a5"/>
+  <circle cx="422" cy="196" r="45" fill="#ff9f0a"/>
+  <!-- Row 2: digit digit digit op -->
+  <circle cx="86"  cy="292" r="45" fill="#333336"/>
+  <circle cx="198" cy="292" r="45" fill="#333336"/>
+  <circle cx="310" cy="292" r="45" fill="#333336"/>
+  <circle cx="422" cy="292" r="45" fill="#ff9f0a"/>
+  <!-- Row 3: digit digit digit op -->
+  <circle cx="86"  cy="388" r="45" fill="#333336"/>
+  <circle cx="198" cy="388" r="45" fill="#333336"/>
+  <circle cx="310" cy="388" r="45" fill="#333336"/>
+  <circle cx="422" cy="388" r="45" fill="#ff9f0a"/>
+  <!-- Row 4: wide-0 dot eq -->
+  <rect x="40" y="432" width="208" height="90" rx="45" fill="#333336"/>
+  <circle cx="310" cy="477" r="45" fill="#333336"/>
+  <circle cx="422" cy="477" r="45" fill="#ff9f0a"/>
+</svg>

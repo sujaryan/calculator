@@ -1,66 +1,153 @@
-html, body, div, span, applet, object, iframe,
-h1, h2, h3, h4, h5, h6, p, blockquote, pre,
-a, abbr, acronym, address, big, cite, code,
-del, dfn, em, font, img, ins, kbd, q, s, samp,
-small, strike, strong, sub, sup, tt, var,
-b, u, i, center,
-dl, dt, dd, ol, ul, li,
-fieldset, form, label, legend,
-table, caption, tbody, tfoot, thead, tr, th, td {
-	margin: 0;
-	padding: 0;
-	border: 0;
-	outline: 0;
-	font-size: 16px;
-	vertical-align: baseline;
-	background: transparent;
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+  -webkit-user-select: none;
 }
+
+:root {
+  --gap: 12px;
+  --bg: #1c1c1e;
+  --col-digit: #333336;
+  --col-func: #a5a5a5;
+  --col-op: #ff9f0a;
+  --text-light: #ffffff;
+  --text-dark: #1c1c1e;
+}
+
+html, body {
+  height: 100%;
+  width: 100%;
+  background: var(--bg);
+  font-family: system-ui, -apple-system, 'SF Pro Display', sans-serif;
+  overflow: hidden;
+}
+
 body {
-	line-height: 1;
-}
-ul {
-	list-style: none;
-}
-
-
-
-body {
-	width: 500px;
-}
-form {
-	background-color: black;
-	text-align: center;
-	padding: 7px;
-	
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding-top: env(safe-area-inset-top);
+  padding-right: env(safe-area-inset-right);
+  padding-bottom: env(safe-area-inset-bottom);
+  padding-left: env(safe-area-inset-left);
 }
 
-#display {
-	width: 98%;
-	height: 30px;
-	text-align: right;
-	font-size: 1.5rem;
+.calculator {
+  width: min(500px, 100vw);
+  height: min(740px, 100vh);
+  display: flex;
+  flex-direction: column;
+  padding: 16px;
+  gap: 8px;
 }
-.digit {
-	font-size: 2rem;
-	background-color: gray;
-	height: 55px;
-	width: 20%;
-	border-radius: 5px;
-	display: inline-block;
-	padding: 5px;
+
+/* === Display === */
+.display {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  justify-content: flex-end;
+  padding: 8px 12px 16px;
+  overflow: hidden;
 }
-.oper {
-	font-size: 2rem;
-	background-color: blue;
-	height: 55px;
-	width: 20%;
-	border-radius: 5px;
-	display: inline-block;
-	padding: 5px;
+
+.expression {
+  color: rgba(255, 255, 255, 0.45);
+  font-size: clamp(0.9rem, 2.5vw, 1.2rem);
+  min-height: 1.4em;
+  letter-spacing: 0.02em;
 }
-#clearMem {
-	background-color: green;
+
+.result {
+  color: var(--text-light);
+  font-size: clamp(2.5rem, 9vw, 5rem);
+  font-weight: 200;
+  letter-spacing: -0.02em;
+  line-height: 1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
 }
-#equal {
-	background-color: yellow;
+
+.result.small  { font-size: clamp(1.8rem, 6vw, 3.5rem); }
+.result.xsmall { font-size: clamp(1.2rem, 4vw, 2.5rem); }
+
+/* === Button Grid === */
+.buttons {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--gap);
+  flex: 2.2;
+}
+
+.btn {
+  border: none;
+  cursor: pointer;
+  border-radius: 50%;
+  aspect-ratio: 1;
+  width: 100%;
+  font-size: clamp(1rem, 3.5vw, 1.8rem);
+  font-family: inherit;
+  font-weight: 400;
+  color: var(--text-light);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: filter 0.08s ease, transform 0.08s ease;
+  touch-action: manipulation;
+}
+
+.btn:active {
+  filter: brightness(1.4);
+  transform: scale(0.94);
+}
+
+.btn-digit { background: var(--col-digit); }
+.btn-func  { background: var(--col-func); color: var(--text-dark); font-weight: 500; }
+.btn-op    { background: var(--col-op); }
+
+.btn-wide {
+  grid-column: span 2;
+  border-radius: 100px;
+  aspect-ratio: unset;
+  justify-content: flex-start;
+  padding-left: 22%;
+}
+
+.btn-op.active {
+  background: var(--text-light);
+  color: var(--col-op);
+}
+
+/* === iPad (768px+) === */
+@media (min-width: 768px) {
+  :root { --gap: 14px; }
+  .calculator {
+    width: min(520px, 90vw);
+    height: min(780px, 90vh);
+    padding: 24px;
+    gap: 12px;
+  }
+}
+
+/* === Landscape on smaller screens === */
+@media (orientation: landscape) and (max-height: 600px) {
+  .calculator {
+    flex-direction: row;
+    width: min(900px, 100vw);
+    height: min(380px, 100vh);
+    padding: 12px;
+  }
+  .display {
+    flex: 1.2;
+    padding: 8px 12px;
+  }
+  .buttons {
+    flex: 2;
+  }
 }
